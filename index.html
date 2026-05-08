@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrepMaster | Smart Exam Planner</title>
+    <!-- Google Fonts for a professional look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-primary: #1e3a8a; /* Deep Indigo */
+            --brand-secondary: #3b82f6; /* Bright Blue */
+            --text-main: #0f172a; /* Slate 900 */
+            --text-muted: #64748b; /* Slate 500 */
+            --bg-canvas: #f1f5f9;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* Hero Header */
+        .navbar {
+            background: var(--brand-primary);
+            padding: 1rem 5%;
+            color: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 { font-size: 1.2rem; margin: 0; letter-spacing: -0.5px; }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Input Card Section */
+        .input-group-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 32px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+            align-items: flex-end;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .form-control label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background-color: #fafafa;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--brand-secondary);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-generate {
+            background: var(--brand-primary);
+            color: var(--white);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .btn-generate:hover { background: #172554; }
+        .btn-generate:active { transform: scale(0.98); }
+
+        /* Results Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+            display: none; /* Hidden until generated */
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: var(--brand-primary);
+            border-bottom: 2px solid var(--bg-canvas);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Timetable Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 10px;
+        }
+
+        td {
+            padding: 16px 10px;
+            border-bottom: 1px solid var(--bg-canvas);
+        }
+
+        .hour-badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* To-Do List Styling */
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--bg-canvas);
+        }
+
+        .task-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 3px;
+            cursor: pointer;
+        }
+
+        .task-text { font-size: 0.95rem; }
+        .task-meta { font-size: 0.8rem; color: var(--text-muted); display: block; }
+
+        @media (max-width: 768px) {
+            .input-group-card { grid-template-columns: 1fr; }
+            .dashboard { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <h1>PREP<span style="font-weight: 300;">MASTER</span></h1>
+    <div style="font-size: 0.8rem; opacity: 0.8;">Indian University Curriculum v2.0</div>
+</nav>
+
+<div class="container">
+    <div class="input-group-card">
+        <div class="form-control">
+            <label>Academic Major</label>
+           <select id="major">
+    <optgroup label="Engineering (B.Tech)">
+        <option value="btech_cse">Computer Science & IT</option>
+        <option value="btech_ece">Electronics & Communication</option>
+        <option value="btech_mech">Mechanical Engineering</option>
+        <option value="btech_civil">Civil Engineering</option>
+    </optgroup>
+    <optgroup label="Medical (MBBS)">
+        <option value="mbbs_phase1">Pre-Clinical (Year 1)</option>
+        <option value="mbbs_phase2">Para-Clinical (Year 2)</option>
+        <option value="mbbs_phase3">Clinical (Final Years)</option>
+    </optgroup>
+    <optgroup label="Commerce & Management">
+        <option value="bcom_hons">B.Com Honors / Finance</option>
+        <option value="bba">BBA - Management</option>
+        <option value="ca_foundation">CA Foundation / Intermediate</option>
+    </optgroup>
+    <optgroup label="Humanities & Arts">
+        <option value="ba_eco">B.A. Economics</option>
+        <option value="ba_psych">B.A. Psychology</option>
+    </optgroup>
+</select>
+        </div>
+        <div class="form-control">
+            <label>Days Until Exam</label>
+            <input type="number" id="days" value="10" min="1">
+        </div>
+        <button class="btn-generate" onclick="generateRefinedPlan()">Generate Plan</button>
+    </div>
+
+    <div id="dashboard" class="dashboard">
+        <!-- Timetable Card -->
+        <div class="card">
+            <h2>Detailed Allocation</h2>
+            <table id="timetable-table">
+                <thead>
+                    <tr>
+                        <th>Subject / Focus</th>
+                        <th>Time Allocation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows injected here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- To-Do Card -->
+        <div class="card">
+            <h2>Priority Checklist</h2>
+            <div id="todo-list">
+                <!-- Tasks injected here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const syllabusData = {
+    // ENGINEERING BRANCHES
+    "btech_mech": {
+        name: "Mechanical Engineering",
+        subjects: [
+            "Thermodynamics & Heat Transfer", 
+            "Fluid Mechanics & Machinery", 
+            "Strength of Materials (SOM)", 
+            "Manufacturing Processes & CAD/CAM"
+        ],
+        tasks: [
+            "Practice Free Body Diagrams (FBD) for Truss/Beams",
+            "Solve 15 numericals on Otto/Diesel/Rankine Cycles",
+            "Review Bernoulli’s Equation & Pipe Flow losses",
+            "Memorize Iron-Carbon Equilibrium Diagram phases"
+        ]
+    },
+    "btech_cse": {
+        subjects: ["Data Structures & Algos", "Operating Systems", "Computer Networks", "Database Management"],
+        tasks: ["Solve previous 5 years' GATE/Uni papers", "Dry run 10 Graph & Tree Algos", "Revise SQL Joins & Normalization"]
+    },
+    "btech_ece": {
+        subjects: ["Signal & Systems", "Microprocessors", "Control Systems", "VLSI Design"],
+        tasks: ["Practice K-Maps & Circuit reductions", "Memorize 8085/8086 Instruction sets", "Solve Bode Plot & Root Locus problems"]
+    },
+    "btech_civil": {
+        subjects: ["Structural Analysis", "Geotechnical Eng.", "Fluid Mechanics", "Surveying"],
+        tasks: ["Solve Stress-Strain numericals", "Review Soil Classification charts", "Practice AutoCAD plan drafting"]
+    },
+
+    // MEDICAL PHASES
+    "mbbs_phase1": {
+        subjects: ["Anatomy", "Physiology", "Biochemistry"],
+        tasks: ["Draw & Label Upper/Lower Limb diagrams", "Revise Cardiac & Respiratory cycles", "Memorize Metabolic pathways (Kreb's/Glycolysis)"]
+    },
+    "mbbs_phase2": {
+        subjects: ["Pharmacology", "Pathology", "Microbiology"],
+        tasks: ["Classify ANS & CNS Drugs", "Study Inflammation & Cell Injury slides", "Review Gram Staining & Culture media"]
+    },
+
+    // COMMERCE & MANAGEMENT
+    "bcom_hons": {
+        subjects: ["Corporate Accounting", "Income Tax (GST)", "Business Law", "Auditing"],
+        tasks: ["Solve 10 Balance Sheet problems", "Review TDS/TCS & GST Sections", "Memorize Companies Act 2013 Clauses"]
+    },
+    "bba": {
+        subjects: ["Marketing Management", "Organizational Behavior", "Business Stats", "HRM"],
+        tasks: ["Analyze 3 SWOT Case Studies", "Solve Probability & Correlation problems", "Review Maslow’s & Hertzberg’s theories"]
+    },
+
+    // HUMANITIES
+    "ba_eco": {
+        subjects: ["Micro/Macro Economics", "Indian Economy", "Public Finance", "Statistical Methods"],
+        tasks: ["Solve IS-LM & AD-AS models", "Analyze the latest Union Budget", "Review NITI Aayog's recent reports"]
+    },
+    "ba_psych": {
+        name: "B.A. Psychology",
+        subjects: [
+            "Cognitive & Social Psychology", 
+            "Biopsychology (Nervous System)", 
+            "Developmental Psychology", 
+            "Research Methodology & Statistics"
+        ],
+        tasks: [
+            "Review Piaget’s Stages & Erikson’s Psychosocial Theory",
+            "Label diagrams of the Brain (Limbic System & Lobes)",
+            "Practice Mean, Median, Mode, and T-Test numericals",
+            "Summarize Freud’s Psychoanalytic vs. Humanistic perspectives"
+        ]
+    },
+};
+
+function generateRefinedPlan() {
+    const majorKey = document.getElementById('major').value;
+    const days = parseInt(document.getElementById('days').value);
+    
+    // Safety Check
+    if (!days || days < 1) {
+        alert("Please enter a valid number of days.");
+        return;
+    }
+
+    const data = syllabusData[majorKey];
+    const totalHours = days * 8; // Standard 8-hour study day
+    
+    const tableBody = document.querySelector('#timetable-table tbody');
+    const todoDiv = document.getElementById('todo-list');
+
+    // Clear previous results
+    tableBody.innerHTML = '';
+    todoDiv.innerHTML = '';
+
+    // Logic: 70% Core Study, 30% Revision/Practice
+    const mainHours = Math.floor(totalHours * 0.7);
+    const revisionHours = totalHours - mainHours;
+    const hoursPerSub = Math.floor(mainHours / data.subjects.length);
+
+    // Inject Timetable Rows
+    data.subjects.forEach(sub => {
+        tableBody.innerHTML += `
+            <tr>
+                <td>
+                    <div style="font-weight:600">${sub}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted)">Focus: Intensive Syllabus Coverage</div>
+                </td>
+                <td><span class="hour-badge">${hoursPerSub}h Total</span></td>
+            </tr>
+        `;
+    });
+
+    // Add Revision Row
+    tableBody.innerHTML += `
+        <tr style="background: #f8fafc">
+            <td><strong>Final Revision & Mock Papers</strong></td>
+            <td><span class="hour-badge" style="background: #e0f2fe; color: #0369a1">${revisionHours}h Total</span></td>
+        </tr>
+    `;
+
+    // Inject To-Do Items
+    data.tasks.forEach(task => {
+        todoDiv.innerHTML += `
+            <div class="task-item">
+                <input type="checkbox">
+                <div class="task-text">
+                    ${task}
+                    <span class="task-meta">Suggested time: ~${Math.round(revisionHours/data.tasks.length)}h during revision</span>
+                </div>
+            </div>
+        `;
+    });
+
+    // Show Dashboard and Scroll
+    document.getElementById('dashboard').style.display = 'grid';
+    window.scrollTo({ top: document.getElementById('dashboard').offsetTop - 50, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
